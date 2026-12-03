@@ -1,0 +1,11 @@
+node_modules
+.next
+.env
+.env.local
+*.log
+.DS_Store
+_kep-eredetik
+*.tsbuildinfo
+.data
+_regi-admin-backup.zip
+_munka

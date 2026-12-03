@@ -1,0 +1,7 @@
+# Netlify beállítás: a Next.js oldalt a Netlify automatikusan felismeri és lefordítja
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
