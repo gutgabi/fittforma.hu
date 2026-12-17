@@ -207,7 +207,7 @@ export async function sendRegistrationEmails(m: { name: string; email: string; p
       'A **Videótár** tartalma akkor nyílik meg számodra, amikor a tagsági díj rendezése után engedélyezzük a hozzáférésedet. Erről nem kell külön intézkedned: amint megtörtént, belépés után azonnal látod az összes edzést, motivációt és receptet.',
       'Ha kérdésed van a tagsággal vagy a fizetéssel kapcsolatban, egyszerűen válaszolj erre a levélre, vagy keress minket az alábbi elérhetőségeken.'
     ],
-    details: [['Fiók', m.email]],
+    details: [['Elérhetőség', 'veledegyutt@gutgabi.hu']],
     cta: { label: 'Belépés a Videótárba', href: `${url}/belepes?next=/videotar/edzesek` },
     signature: 'Szeretettel:\nGut Gabi',
     note: 'Ezt a levelet azért kaptad, mert ezzel az e-mail címmel regisztráltak a fittforma.gutgabi.hu oldalon. Ha nem te voltál, kérjük, jelezd nekünk.',

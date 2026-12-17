@@ -1378,12 +1378,7 @@ main#tartalom {
   }
 }
 
-@media (max-width: 767px) {
-  /* A főoldali fotón Gabi a kép bal harmadában van: mobilon oda igazítjuk a kivágást */
-  .hero-section .hero-slide-img {
-    object-position: 18% center;
-  }
-}
+/* A főoldali hero képek kivágását a fókuszpont (admin → Nyitókép) adja meg, képenként. */
 
 /* ==========================================================================
    Főoldal: „két út” rövid áttekintés
@@ -3569,6 +3564,9 @@ html[data-theme='coaching'] .vt-mock-tile--lime .vt-mock-thumb {
 .testimonials-cards-section {
   padding: clamp(60px, 7vw, 110px) 0;
 }
+.workouts-section + .testimonials-cards-section {
+  padding-top: calc(7.5vw + clamp(40px, 4vw, 68px));
+}
 .tcards-head {
   text-align: center;
   margin-bottom: clamp(28px, 3vw, 44px);
@@ -4136,9 +4134,11 @@ main#tartalom > section ~ section {
 .cms-sec:hover { background: rgba(35, 37, 39, .05); }
 .cms-sec.is-active { background: var(--color-anthracite, #232527); color: #fff; }
 .cms-dot { width: 8px; height: 8px; border-radius: 50%; background: #e0a417; flex: none; }
+.cms-badges { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .cms-badge { flex: none; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; }
 .cms-badge--draft { background: #fff0cc; color: #8a5a00; }
 .cms-badge--changed { background: #e4f1d9; color: #3d6a1d; }
+.cms-badge--hidden { background: #ece9e2; color: rgba(35, 37, 39, .65); }
 .cms-sec.is-active .cms-badge { background: rgba(255, 255, 255, .2); color: #fff; }
 .cms-main { min-width: 0; }
 .cms-main > .notice { margin-bottom: 14px; }
@@ -4158,6 +4158,17 @@ main#tartalom > section ~ section {
 .cms-fields { display: grid; gap: 12px; }
 .cms-field { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0; min-width: 0; }
 .cms-field.is-changed { border-left: 4px solid var(--color-sky, #89b7c6); }
+.cms-field--toggle .cms-label-row { align-items: center; }
+.cms-toggle { position: relative; display: inline-flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+.cms-toggle-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.cms-switch { position: relative; flex: none; width: 44px; height: 24px; border-radius: 999px; background: #d6d2c9; transition: background .18s ease; }
+.cms-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); transition: transform .18s ease; }
+.cms-toggle-input:checked + .cms-switch { background: #6b8f2b; }
+.cms-toggle-input:checked + .cms-switch::after { transform: translateX(20px); }
+.cms-toggle-input:focus-visible + .cms-switch { outline: 2px solid var(--color-sky, #89b7c6); outline-offset: 2px; }
+.cms-toggle-text { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cms-toggle-state { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #ece9e2; color: rgba(35, 37, 39, .65); }
+.cms-toggle-state.is-on { background: #e4f1d9; color: #3d6a1d; }
 .cms-group-field { display: grid; gap: 10px; }
 .cms-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; width: 100%; }
 .cms-label { font-weight: 700; font-size: 14px; padding: 0; }
@@ -4271,4 +4282,194 @@ main#tartalom > section.photo-gallery-section { border-top: 0 !important; }
   .photo-lightbox-nav { width: 42px; height: 42px; margin-top: -21px; font-size: 28px; }
   .photo-lightbox-nav--prev { left: 8px; }
   .photo-lightbox-nav--next { right: 8px; }
+}
+
+/* Admin: fókuszpont-választó a hero képekhez */
+.cms-focus { display: grid; gap: 12px; }
+.cms-focus-stage {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  background: #eee;
+  line-height: 0;
+}
+.cms-focus-stage:focus-visible { outline: 3px solid var(--color-turquoise, #5bb5b0); outline-offset: 2px; }
+.cms-focus-stage img { width: 100%; height: auto; display: block; user-select: none; pointer-events: none; }
+.cms-focus-dot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: rgba(198, 208, 122, 0.55);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.cms-focus-previews { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.cms-focus-prev { margin: 0; display: grid; gap: 4px; justify-items: center; }
+.cms-focus-prev > div { overflow: hidden; border-radius: 8px; border: 2px solid rgba(40, 40, 40, 0.75); background: #ddd; }
+.cms-focus-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cms-focus-prev--phone > div { width: 54px; height: 112px; }
+.cms-focus-prev--tablet > div { width: 90px; height: 120px; }
+.cms-focus-prev--desktop > div { width: 176px; height: 99px; }
+.cms-focus-prev figcaption { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+
+/* ==========================================================================
+   Reszponzív finomítások: telefon (álló és fekvő), tablet
+   ========================================================================== */
+
+/* Ne lehessen oldalra görgetni a lapot (pl. a vélemény-kártyák becsúszó animációja miatt) */
+html,
+body {
+  overflow-x: clip;
+}
+.testimonials-cards-section {
+  overflow-x: clip;
+}
+
+/* Tableten (álló) a teljes menü már nem fér ki: hamburger menü 991 px alatt */
+@media (max-width: 991px) {
+  .header-inner {
+    grid-template-columns: 1fr auto;
+    min-height: 64px;
+    padding: 10px clamp(16px, 4vw, 40px);
+  }
+  .header-nav,
+  .header-actions {
+    display: none;
+  }
+  .header-burger {
+    display: block;
+  }
+}
+
+/* Telefonon kisebb hero cím, hogy a fotó lényege ne takaródjon ki */
+@media (max-width: 480px) {
+  .full-hero-title {
+    font-size: clamp(38px, 11.2vw, 52px);
+    line-height: 0.98;
+    margin-bottom: 14px;
+  }
+  .full-hero-lead {
+    font-size: 15px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+  .full-hero-eyebrow {
+    font-size: 11px;
+    padding: 7px 12px;
+    margin-bottom: 14px;
+  }
+  .full-hero-inner {
+    padding-bottom: 40px;
+  }
+}
+
+/* Fekvő telefon (alacsony képernyő): a hero ne legyen magasabb a képernyőnél, és minden kiférjen */
+@media (max-height: 520px) and (orientation: landscape) {
+  .full-hero {
+    min-height: 0;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: 80px;
+  }
+  .full-hero-inner {
+    padding-bottom: 28px;
+  }
+  .full-hero-title {
+    font-size: clamp(34px, 11vh, 56px);
+    max-width: 16ch;
+    margin-bottom: 10px;
+  }
+  .full-hero-lead {
+    font-size: 14px;
+    line-height: 1.45;
+    margin-bottom: 16px;
+    max-width: 520px;
+  }
+  .full-hero-eyebrow {
+    margin-bottom: 10px;
+  }
+  .full-hero-scroll {
+    display: none;
+  }
+  .full-hero-shade,
+  .full-hero--right .full-hero-shade {
+    background: linear-gradient(90deg, rgba(25, 27, 29, 0.78) 0%, rgba(25, 27, 29, 0.4) 50%, rgba(25, 27, 29, 0.1) 80%);
+  }
+  .full-hero--right .full-hero-shade {
+    background: linear-gradient(270deg, rgba(25, 27, 29, 0.78) 0%, rgba(25, 27, 29, 0.4) 50%, rgba(25, 27, 29, 0.1) 80%);
+  }
+
+  /* főoldal */
+  .hero-section {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .hero-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 84px 5vw 28px;
+  }
+  .hero-section[data-slide="1"] .hero-grid {
+    align-items: flex-start;
+  }
+  .hero-title {
+    font-size: clamp(40px, 13vh, 68px);
+  }
+  .home-hero-tagline {
+    font-size: 16px;
+    max-width: 420px;
+  }
+  .hero-cta-block {
+    gap: 8px !important;
+  }
+}
+
+@media (min-width: 992px) {
+  .mobile-menu-drawer.is-open {
+    display: none;
+  }
+}
+
+/* Álló tablet: a főoldali hero szöveg és gombok egy oszlopban, alul (a 24 oszlopos rács itt túl szűk lenne) */
+@media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) {
+  .hero-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 22px;
+    padding: 110px 6vw 72px;
+  }
+  .hero-section[data-slide="1"] .hero-grid {
+    align-items: flex-start;
+  }
+  .hero-title {
+    font-size: clamp(72px, 11vw, 116px);
+  }
+  .home-hero-tagline {
+    max-width: 30ch;
+    text-align: center;
+  }
+}
+
+/* Főoldal, 2. kép telefonon és álló tableten: sötétítés alul, hogy a felirat a fotó előtt is olvasható legyen */
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) {
+  .hero-section[data-slide="1"] .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(20, 44, 56, 0.72) 0%, rgba(20, 44, 56, 0.35) 45%, transparent 68%);
+  }
 }

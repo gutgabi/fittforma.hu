@@ -75,12 +75,14 @@ export default async function HomePage() {
               src={c.hero.slide1}
               alt="FittForma by Gut Gabi Kezdőlap"
               className="hero-slide-img is-active"
+              style={{ objectPosition: c.hero.slide1Focus }}
               data-slide-index="0"
             />
             <img
               src={c.hero.slide2}
               alt="FittForma by Gut Gabi Online és Csoportos Edzések"
               className="hero-slide-img"
+              style={{ objectPosition: c.hero.slide2Focus }}
               data-slide-index="1"
             />
           </div>
@@ -269,56 +271,58 @@ export default async function HomePage() {
         </section>
 
 
-        <section className="events-visual-section tone-cream" id="aktualis-programok">
-          <div className="events-visual-inner">
-            <div className="events-visual-header">
-              <div className="events-visual-header-left">
-                <span className="three-paths-pill">{c.events.pill}</span>
-                <h2 className="three-paths-title">
-                  {c.events.title}
-                  <em>{c.events.titleEm}</em>
-                </h2>
-              </div>
+        {c.events.visible && (
+          <section className="events-visual-section tone-cream" id="aktualis-programok">
+            <div className="events-visual-inner">
+              <div className="events-visual-header">
+                <div className="events-visual-header-left">
+                  <span className="three-paths-pill">{c.events.pill}</span>
+                  <h2 className="three-paths-title">
+                    {c.events.title}
+                    <em>{c.events.titleEm}</em>
+                  </h2>
+                </div>
 
-              <div className="events-visual-header-right">
-                <p className="three-paths-sub">{inline(c.events.sub)}</p>
-                <Link href="/csoportos-edzesek#rendezvenynaptar" className="three-paths-all-link">
-                  {c.events.allLink}
-                </Link>
-              </div>
-            </div>
-
-            <div className="events-visual-grid">
-              {c.events.cards.map((e, i) => (
-                <article key={i} className="events-visual-card">
-                  <Link href="/csoportos-edzesek#rendezvenynaptar" className="events-visual-media" aria-label={e.title}>
-                    {e.image && (
-                      <img
-                        loading="lazy"
-                        decoding="async"
-                        src={e.image}
-                        alt={e.title}
-                        className="events-visual-img"
-                        style={eventPositions[i] ? { objectPosition: eventPositions[i] } : undefined}
-                      />
-                    )}
-                    {e.badge && <span className="events-visual-badge">{e.badge}</span>}
+                <div className="events-visual-header-right">
+                  <p className="three-paths-sub">{inline(c.events.sub)}</p>
+                  <Link href="/csoportos-edzesek#rendezvenynaptar" className="three-paths-all-link">
+                    {c.events.allLink}
                   </Link>
-                  <div className="events-visual-body">
-                    <h3 className="events-visual-card-title">
-                      <Link href="/csoportos-edzesek#rendezvenynaptar">{e.title}</Link>
-                    </h3>
-                    <p className="events-visual-card-desc">{inline(e.desc)}</p>
-                    <Link href="/csoportos-edzesek#rendezvenynaptar" className="community-arch-cta events-visual-cta">
-                      <span>{e.cta}</span>
-                      {arrowLong}
+                </div>
+              </div>
+
+              <div className="events-visual-grid">
+                {c.events.cards.map((e, i) => (
+                  <article key={i} className="events-visual-card">
+                    <Link href="/csoportos-edzesek#rendezvenynaptar" className="events-visual-media" aria-label={e.title}>
+                      {e.image && (
+                        <img
+                          loading="lazy"
+                          decoding="async"
+                          src={e.image}
+                          alt={e.title}
+                          className="events-visual-img"
+                          style={eventPositions[i] ? { objectPosition: eventPositions[i] } : undefined}
+                        />
+                      )}
+                      {e.badge && <span className="events-visual-badge">{e.badge}</span>}
                     </Link>
-                  </div>
-                </article>
-              ))}
+                    <div className="events-visual-body">
+                      <h3 className="events-visual-card-title">
+                        <Link href="/csoportos-edzesek#rendezvenynaptar">{e.title}</Link>
+                      </h3>
+                      <p className="events-visual-card-desc">{inline(e.desc)}</p>
+                      <Link href="/csoportos-edzesek#rendezvenynaptar" className="community-arch-cta events-visual-cta">
+                        <span>{e.cta}</span>
+                        {arrowLong}
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
 
         <section className="testimonials-cards-section tone-white" id="velemenyek" aria-label="Résztvevői vélemények">

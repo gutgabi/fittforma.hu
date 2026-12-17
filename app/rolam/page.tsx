@@ -22,7 +22,7 @@ export default async function AboutPage() {
         lead={c.hero.lead}
         image={c.hero.image}
         align="left"
-        position="70% 30%"
+        position={c.hero.focus}
       />
 
       <SplitSection

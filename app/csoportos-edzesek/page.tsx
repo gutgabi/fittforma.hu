@@ -38,7 +38,7 @@ export default async function GroupTrainingPage() {
         title={c.hero.title}
         lead={c.hero.lead}
         image={c.hero.image}
-        position="center 62%"
+        position={c.hero.focus}
         strongShade
         buttons={[
           { href: '#rendezvenynaptar', label: c.hero.btn1, primary: true },

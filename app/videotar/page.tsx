@@ -4,7 +4,7 @@ import { FullHero } from '@/components/FullHero';
 import { getPlans } from '@/lib/data';
 import { formatHuf } from '@/lib/format';
 import { getBunnyVideos, isBunnyConfigured } from '@/lib/bunny';
-import { videoCategories } from '@/lib/videoCategories';
+import { videoCategories, isWorkoutCategory } from '@/lib/videoCategories';
 import { inline } from '@/lib/cms/rich';
 import { getSections } from '@/lib/cms/store';
 import { vtBenefits, vtCategories, vtHero, vtJoin, vtPreview, vtSteps } from '@/lib/cms/schema';
@@ -43,7 +43,15 @@ export default async function VideoLibraryLanding() {
     try {
       const all = await getBunnyVideos();
       total = all.length;
-      preview = all.slice(0, 6).map((v) => ({
+      // A „bepillantás” egy edzésoldalt mutat: csak edzésvideók (Mozgás), kategóriánként váltakozva, hogy változatos legyen.
+      const workouts = all.filter((v) => v.category_id && isWorkoutCategory(v.category_id));
+      const byCat = new Map<string, typeof workouts>();
+      for (const v of workouts) byCat.set(v.category_id!, [...(byCat.get(v.category_id!) || []), v]);
+      const picked: typeof workouts = [];
+      for (let round = 0; picked.length < 6 && round < 6; round++) {
+        for (const list of byCat.values()) if (list[round] && picked.length < 6) picked.push(list[round]);
+      }
+      preview = picked.map((v) => ({
         id: v.id,
         title: v.title,
         cat: videoCategories.find((c) => c.id === v.category_id)?.name || 'Egyéb',
@@ -64,7 +72,7 @@ export default async function VideoLibraryLanding() {
         title={c.hero.title}
         lead={c.hero.lead}
         image={c.hero.image}
-        position="65% 50%"
+        position={c.hero.focus}
         strongShade
         buttons={[
           { href: '/tagsag', label: c.hero.btn1, primary: true },

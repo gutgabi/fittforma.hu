@@ -69,6 +69,7 @@ export default async function WebsiteSectionsPage({ searchParams }: { searchPara
                       {secs.map((s) => {
                         const st = statusOf(rows[s.id]);
                         const active = s.id === selected.id;
+                        const hidden = 'visible' in s.fields && mergeValues(s, rows[s.id]?.published).visible === false;
                         return (
                           <li key={s.id}>
                             <Link
@@ -78,7 +79,12 @@ export default async function WebsiteSectionsPage({ searchParams }: { searchPara
                               scroll={false}
                             >
                               <span>{s.title}</span>
-                              {st !== 'original' && <span className={`cms-badge cms-badge--${st}`}>{statusLabel[st]}</span>}
+                              {(hidden || st !== 'original') && (
+                                <span className="cms-badges">
+                                  {hidden && <span className="cms-badge cms-badge--hidden">Rejtve</span>}
+                                  {st !== 'original' && <span className={`cms-badge cms-badge--${st}`}>{statusLabel[st]}</span>}
+                                </span>
+                              )}
                             </Link>
                           </li>
                         );

@@ -30,7 +30,7 @@ export default async function OnlinePage() {
         title={c.hero.title}
         lead={c.hero.lead}
         image={c.hero.image}
-        position="center 40%"
+        position={c.hero.focus}
         strongShade
         buttons={[
           { href: '/tagsag', label: c.hero.btn1, primary: true },

@@ -91,7 +91,8 @@ const rules: { slug: string; patterns: RegExp[] }[] = [
   { slug: 'stretching', patterns: [/nyujt/, /stretch/, /strech/, /meditac/, /mobilit/, /\bjoga\b/, /\byoga\b/, /\bgerinc/, /\blevezet/] },
   { slug: 'mini', patterns: [/\bmini\b/, /\bmini /, /expressz/, /\brovid/] },
   { slug: 'kardio', patterns: [/kardi/, /\bcardio/, /\baerob/, /zsireget/, /pulzus/] },
-  { slug: 'alakformalo', patterns: [/alakform/, /alaklform/, /\bfitt? ?forma\b/] }
+  // A „FittForma” szó önmagában NEM jelent alakformáló edzést (receptek, motiváció címében is szerepel).
+  { slug: 'alakformalo', patterns: [/alakform/, /alaklform/] }
 ];
 
 const bySlug = new Map(videoCategories.map((c) => [c.slug, c]));
@@ -121,13 +122,31 @@ function keywordMatch(text: string): VideoCategory | null {
  * Gyűjtemény nélküli videó az „Egyéb” kategóriába kerül (UNCATEGORIZED_ID).
  */
 export function categorizeVideo(input: { title: string; collectionName: string | null; lengthSeconds: number }): string {
-  if (!input.collectionName) return UNCATEGORIZED_ID;
+  // A cím alapján egyértelműen nem edzés (recept, motiváció) – ez sosem kerülhet a Mozgás részbe.
+  const nonWorkout = nonWorkoutByTitle(input.title);
+  if (!input.collectionName) return nonWorkout ? nonWorkout.id : UNCATEGORIZED_ID;
   const exact = exactCollectionMatch(input.collectionName);
-  if (exact) return exact.id;
-  const byCollection = keywordMatch(input.collectionName);
-  if (byCollection) return byCollection.id;
-  const byTitle = keywordMatch(input.title);
-  return byTitle ? byTitle.id : UNCATEGORIZED_ID;
+  const byCollection = exact || keywordMatch(input.collectionName);
+  if (byCollection) {
+    if (nonWorkout && isWorkoutCategory(byCollection.id)) return nonWorkout.id;
+    return byCollection.id;
+  }
+  // A gyűjtemény neve semmire nem illik: cím alapján csak receptbe vagy motivációba sorolunk,
+  // edzéskategóriába soha (így egy rosszul elnevezett gyűjtemény nem keveredhet az edzések közé).
+  return nonWorkout ? nonWorkout.id : UNCATEGORIZED_ID;
+}
+
+/** Edzéskategória-e (a Mozgás rész valamelyik kategóriája). */
+export function isWorkoutCategory(categoryId: string): boolean {
+  return videoSections.find((s) => s.id === 'mozgas')?.categoryIds.includes(categoryId) ?? false;
+}
+
+/** Cím alapján recept vagy motiváció, ha egyértelmű; különben null. */
+function nonWorkoutByTitle(title: string): VideoCategory | null {
+  const n = normalize(title);
+  if (/motivac/.test(n)) return bySlug.get('motivacio') || null;
+  if (/recept/.test(n)) return bySlug.get('receptek') || null;
+  return null;
 }
 
 /** Fájlnévből olvasható cím: kiterjesztés és felesleges pontok nélkül, nagy kezdőbetűvel. */

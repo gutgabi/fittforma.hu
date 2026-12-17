@@ -21,7 +21,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         title={c.hero.title}
         lead={c.hero.lead}
         image={c.hero.image}
-        position="30% center"
+        position={c.hero.focus}
         align="right"
       />
       <section className="section" id="elerhetosegek">

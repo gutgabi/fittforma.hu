@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash } from 'crypto';
 import { env } from '@/lib/config';
 import type { Video } from '@/lib/types';
-import { categorizeVideo, cleanVideoTitle } from '@/lib/videoCategories';
+import { categorizeVideo, cleanVideoTitle, normalize } from '@/lib/videoCategories';
 
 /**
  * Bunny Stream lejátszó URL. Ha a BUNNY_TOKEN_KEY be van állítva (Bunny: Stream > Security >
@@ -116,10 +116,33 @@ export async function getBunnyVideos(): Promise<Video[]> {
   const names = new Map(collections.map((c) => [c.guid, c.name]));
   // Minden lejátszható videó megjelenik; a gyűjtemény nélküliek az „Egyéb” kategóriába kerülnek.
   // A még feldolgozás alatt álló videók a kódolás végeztével automatikusan megjelennek.
-  return items
+  const videos = items
     .filter((v) => v.status === STATUS_FINISHED)
     .map((v) => toVideo(v, names))
     .sort((a, b) => (b.recorded_at || '').localeCompare(a.recorded_at || ''));
+  return dedupe(videos);
+}
+
+/**
+ * Ugyanaz a videó többször is fel lehet töltve (pl. a „Receptek” és a „Fittforma klub” gyűjteménybe is).
+ * Ha egy cím a Receptek vagy a Motiváció kategóriában már szerepel, máshol nem mutatjuk újra,
+ * és egy kategórián belül sem jelenik meg kétszer ugyanaz a cím.
+ */
+function dedupe(videos: Video[]): Video[] {
+  const key = (t: string) => normalize(t).replace(/\s+/g, '');
+  const priority = new Set(['cat-receptek', 'cat-motivacio']);
+  const owned = new Map<string, string>();
+  for (const v of videos) if (v.category_id && priority.has(v.category_id) && !owned.has(key(v.title))) owned.set(key(v.title), v.category_id);
+  const seen = new Set<string>();
+  return videos.filter((v) => {
+    const k = key(v.title);
+    const owner = owned.get(k);
+    if (owner && v.category_id !== owner) return false;
+    const sk = `${v.category_id}|${k}`;
+    if (seen.has(sk)) return false;
+    seen.add(sk);
+    return true;
+  });
 }
 
 /** Egy videó a Bunny Streamből azonosító (GUID) alapján, vagy null. */

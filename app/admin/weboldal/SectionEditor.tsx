@@ -97,7 +97,10 @@ export function SectionEditor({
     return () => window.removeEventListener('beforeunload', warn);
   }, [saving]);
 
-  const set = (key: string, v: unknown) => setValues((prev) => ({ ...prev, [key]: v }));
+  const set = (key: string, v: unknown) => {
+    setValues((prev) => ({ ...prev, [key]: v }));
+    if (key === 'visible' && v === true) setJump((j) => j + 1);
+  };
 
   const publish = () =>
     start(async () => {
@@ -197,6 +200,7 @@ export function SectionEditor({
               value={values[key]}
               onChange={(v) => set(key, v)}
               onPickImage={(cb) => setPicker(() => cb)}
+              imageUrl={f.type === 'focus' ? String(values[f.image] ?? '') : undefined}
             />
           ))}
         </div>
@@ -240,13 +244,15 @@ function FieldEditor({
   field,
   value,
   onChange,
-  onPickImage
+  onPickImage,
+  imageUrl
 }: {
   id: string;
   field: Field;
   value: unknown;
   onChange: (v: unknown) => void;
   onPickImage: (cb: (url: string) => void) => void;
+  imageUrl?: string;
 }) {
   const changed = !same(value, field.default);
   const reset = changed ? (
@@ -255,6 +261,46 @@ function FieldEditor({
     </button>
   ) : null;
 
+  if (field.type === 'toggle') {
+    const checked = Boolean(value);
+    return (
+      <div className={`cms-field cms-field--toggle${changed ? ' is-changed' : ''}`}>
+        <div className="cms-label-row">
+          <label className="cms-toggle" htmlFor={id}>
+            <input
+              id={id}
+              type="checkbox"
+              role="switch"
+              className="cms-toggle-input"
+              checked={checked}
+              onChange={(e) => onChange(e.target.checked)}
+            />
+            <span className="cms-switch" aria-hidden="true" />
+            <span className="cms-toggle-text">
+              <span className="cms-label">{field.label}</span>
+              <span className={`cms-toggle-state${checked ? ' is-on' : ''}`}>{checked ? 'Látható' : 'Rejtve'}</span>
+            </span>
+          </label>
+          {reset}
+        </div>
+        {field.help && <p className="cms-help">{field.help}</p>}
+      </div>
+    );
+  }
+  if (field.type === 'focus') {
+    return (
+      <div className={`cms-field${changed ? ' is-changed' : ''}`}>
+        <div className="cms-label-row">
+          <span className="cms-label" id={id}>
+            {field.label}
+          </span>
+          {reset}
+        </div>
+        {field.help && <p className="cms-help">{field.help}</p>}
+        <FocusPicker labelledBy={id} image={imageUrl || ''} value={String(value ?? field.default)} onChange={onChange} />
+      </div>
+    );
+  }
   if (field.type === 'lines') return <LinesEditor id={id} field={field} value={(value as string[]) || []} onChange={onChange} reset={reset} />;
   if (field.type === 'items')
     return <ItemsEditor id={id} field={field} value={(value as Record<string, string>[]) || []} onChange={onChange} onPickImage={onPickImage} reset={reset} />;
@@ -273,6 +319,68 @@ function FieldEditor({
       ) : (
         <SimpleInput id={id} field={field} value={String(value ?? '')} onChange={onChange} onPickImage={onPickImage} />
       )}
+    </div>
+  );
+}
+
+/** Fókuszpont kiválasztása kattintással + kis előnézet telefon, tablet és asztali kivágásban. */
+function FocusPicker({
+  image,
+  value,
+  onChange,
+  labelledBy
+}: {
+  image: string;
+  value: string;
+  onChange: (v: string) => void;
+  labelledBy: string;
+}) {
+  const m = value.match(/^(\d+)% (\d+)%$/);
+  const x = m ? Number(m[1]) : 50;
+  const y = m ? Number(m[2]) : 50;
+  const set = (nx: number, ny: number) =>
+    onChange(`${Math.round(Math.min(100, Math.max(0, nx)))}% ${Math.round(Math.min(100, Math.max(0, ny)))}%`);
+  const pick = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    set(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
+  };
+  const key = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 10 : 2;
+    const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (d[e.key]) {
+      e.preventDefault();
+      set(x + d[e.key][0], y + d[e.key][1]);
+    }
+  };
+  if (!image) return <p className="cms-help">Előbb válassz képet.</p>;
+  return (
+    <div className="cms-focus">
+      <div
+        className="cms-focus-stage"
+        role="slider"
+        tabIndex={0}
+        aria-labelledby={labelledBy}
+        aria-valuetext={`vízszintesen ${x}%, függőlegesen ${y}%`}
+        onPointerDown={pick}
+        onKeyDown={key}
+      >
+        <img src={image} alt="" draggable={false} />
+        <span className="cms-focus-dot" style={{ left: `${x}%`, top: `${y}%` }} aria-hidden="true" />
+      </div>
+      <div className="cms-focus-previews" aria-label="Kivágás előnézete">
+        {[
+          ['Telefon', 'phone'],
+          ['Tablet', 'tablet'],
+          ['Asztali', 'desktop']
+        ].map(([label, cls]) => (
+          <figure key={cls} className={`cms-focus-prev cms-focus-prev--${cls}`}>
+            <div>
+              <img src={image} alt="" style={{ objectPosition: value }} />
+            </div>
+            <figcaption>{label}</figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   );
 }

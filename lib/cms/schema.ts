@@ -1,4 +1,4 @@
-import { area, defineSection, image, items, lines, markdown, text, type SectionDef } from '@/lib/cms/fields';
+import { area, defineSection, focus, image, items, lines, markdown, text, toggle, type SectionDef } from '@/lib/cms/fields';
 
 /**
  * A weboldal szerkeszthető szekciói. Az alapértékek a weboldal eredeti szövegei és képei:
@@ -69,7 +69,9 @@ export const homeHero = defineSection({
   anchor: 'on-demand',
   fields: {
     slide1: image('1. háttérkép', '/assets/images/hero-gabi-ugras-pasztell.jpg'),
+    slide1Focus: focus('slide1', '30% 30%', '1. háttérkép fókuszpontja'),
     slide2: image('2. háttérkép', '/assets/images/hero-gabi-2.jpg'),
+    slide2Focus: focus('slide2', '72% 25%', '2. háttérkép fókuszpontja'),
     title: text('Nagy cím', 'FittForma'),
     tagline: area('Alcím', 'GutGabi – akinél Te vagy a középpontban, akivel a változás kézzelfogható és szívvel érezhető.'),
     btn1: text('1. gomb (Csoportos edzések)', 'Csoportos edzések'),
@@ -234,7 +236,13 @@ export const homeEvents = defineSection({
   page: 'home',
   title: 'Aktuális programok és rendezvények',
   anchor: 'aktualis-programok',
+  description: 'A szekció alapból rejtve van a főoldalon. A lenti kapcsolóval bármikor megjeleníthető, majd a Publikálás gombbal élesíthető.',
   fields: {
+    visible: toggle(
+      'Megjelenítés a főoldalon',
+      false,
+      'Ha ki van kapcsolva, ez a szekció nem látszik a főoldalon. Bekapcsolás után az előnézetben azonnal ellenőrizheted, majd a Publikálás gombbal teheted láthatóvá.'
+    ),
     pill: text('Felső címke', 'FELEJTHETETLEN KÖZÖS PILLANATOK'),
     title: text('Cím 1. sora', 'Aktuális programok'),
     titleEm: text('Cím 2. sora (dőlt)', 'és rendezvények.'),
@@ -384,9 +392,10 @@ export const homeClub = defineSection({
 /* Közös építőelemek az aloldalakhoz                                    */
 /* ================================================================== */
 
-function heroFields(d: { eyebrow: string; title: string; lead: string; image: string; buttons: [string, string] }) {
+function heroFields(d: { eyebrow: string; title: string; lead: string; image: string; focus: string; buttons: [string, string] }) {
   return {
     image: image('Háttérkép', d.image),
+    focus: focus('image', d.focus),
     eyebrow: text('Felső kis cím', d.eyebrow),
     title: text('Cím', d.title),
     lead: area('Alcím', d.lead),
@@ -406,6 +415,7 @@ export const aboutHero = defineSection({
   anchor: 'nyito',
   fields: {
     image: image('Háttérkép', '/assets/images/gabi-rolam-hero-pasztell.jpg'),
+    focus: focus('image', '72% 30%'),
     eyebrow: text('Felső kis cím', 'Coach, tréner és egészségfejlesztő sportoktató'),
     title: text('Cím', 'Rólam'),
     lead: area('Alcím', '„Nem változtathatunk azon, ami már megtörtént, de hatásunk van arra, ami most jön.”')
@@ -538,7 +548,7 @@ export const aboutGallery = defineSection({
   description: 'A záró idézet alatti képek. Kattintásra nagyban is megnyílnak. Ha a cím üres, a galéria cím nélkül jelenik meg.',
   fields: {
     eyebrow: text('Felső kis cím (nem kötelező)', ''),
-    title: text('Cím (nem kötelező)', ''),
+    title: text('Cím (nem kötelező)', 'Bármi is az álmod, tegyél érte és váltsd valóra!'),
     images: items(
       'Képek',
       'Kép',
@@ -570,6 +580,7 @@ export const groupHero = defineSection({
   anchor: 'nyito',
   fields: heroFields({
     image: '/assets/images/csoportos-hero-tornashow.jpg',
+    focus: '50% 62%',
     eyebrow: 'FittForma – Csoportos edzések',
     title: 'Neked, Rólad, Érted szól.',
     lead: 'Csoportos alakformáló edzések, ahol az energiák összeadódnak.',
@@ -684,6 +695,7 @@ export const onlineHero = defineSection({
   anchor: 'nyito',
   fields: heroFields({
     image: '/assets/images/ff-online-3.jpg',
+    focus: '52% 55%',
     eyebrow: 'FittForma – Online és LIVE tornák',
     title: 'Mert bizony online is működik. Nem is akárhogy!',
     lead: 'A mozgás adta jó érzések, az energia, a lendület és a jókedv online is érezhető és élvezhető.',
@@ -819,6 +831,7 @@ export const vtHero = defineSection({
   anchor: 'nyito',
   fields: heroFields({
     image: '/assets/images/videotar-hero-hasizom.jpg',
+    focus: '64% 50%',
     eyebrow: 'Online edzésvideótár',
     title: 'FittForma Videótár',
     lead: 'Az élő edzések felvételei rendszerezve, bárhol és bármikor visszanézhetően – telefonon, tableten vagy laptopon, a saját időbeosztásodban.',
@@ -880,7 +893,7 @@ export const vtCategories = defineSection({
         { image: '/assets/images/hero-gabi-2.jpg', name: 'Kardio', length: '30–50 perces órák', text: 'Pulzusemelő, aerob és intenzív órák az állóképességért és a hatékony kalóriaégetésért.' },
         { image: '/assets/images/gabi-workout-2.jpg', name: 'Mini', length: 'rövid edzések', text: 'Rövidebb, mini edzések azokra a napokra, amikor kevés az időd.' },
         { image: '/assets/images/gabi-stretching.jpg', name: 'Stretching', length: 'nyújtás és mobilitás', text: 'Nyújtó, lazító és mobilitást javító órák a rugalmasságért és a jó tartásért.' },
-        { image: '/assets/images/gabi-bemutatkozas.jpg', name: 'Step', length: 'step aerobik', text: 'Lendületes step és step aerobik órák, koreográfiával és jó zenékkel.' },
+        { image: '/assets/images/gabi-bemutatkozas.jpg', name: 'Step', length: 'step aerobik', text: 'Lendületes step aerobik órák, koreográfiával és jó zenékkel.' },
         { image: '/assets/images/gabi-tabata.jpg', name: 'Tabata', length: 'intervallum edzések', text: 'Tabata és intervallumos edzések: rövid, intenzív szakaszok pihenőkkel váltakozva.' }
       ]
     )
@@ -940,6 +953,7 @@ export const contactHero = defineSection({
   anchor: 'nyito',
   fields: {
     image: image('Háttérkép', '/assets/images/hero-gabi-ugras-pasztell.jpg'),
+    focus: focus('image', '30% 30%'),
     eyebrow: text('Felső kis cím', 'Jelentkezés · érdeklődés · kapcsolatfelvétel'),
     title: text('Cím', 'Kapcsolat'),
     lead: area('Alcím', 'Kérdezz bátran: csoportos edzésekről, online tornákról, rendezvényekről vagy a sportegyesületről.')
